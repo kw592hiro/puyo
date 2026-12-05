@@ -7,7 +7,7 @@ class Player {
     static centerPositionElement = null;
     static rotatingPositionElement = null;
     static centerEdgeElement = null;
-    static topPuyoRows = null;
+    static topRowPuyos = null;
     static groundedFrame = 0;
     static keyStatus = null;
     static moveStartFrame = 0;
@@ -36,7 +36,7 @@ class Player {
         };
 
         // 積んであるぷよの最上段の配列
-        Player.topPuyoRows = [];
+        Player.topRowPuyos = [];
 
         //
         document.addEventListener("keydown", (event) => {
@@ -213,9 +213,14 @@ class Player {
             dy: -1,
             rotation: 90
         };
-        //
+        // 自ぷよの初期化
         Player.groundedFrame = 0;
         Player.groundedFlag = false;
+        controllingState = {    // 横移動・回転状態を初期化
+            moving: false,
+            rotating: 0
+        }
+        Player.keyStatus.doubleClick = 0;   // クイックターンのためのダブルクリックフラグをリセット
 
         // 積んであるぷよの最上段を検索
         Player.searchTopPuyo();
@@ -223,8 +228,7 @@ class Player {
         //
         Player.setPlayerPuyoPosition(frame);
 
-        // クイックターンのためのダブルクリックフラグをリセット
-        Player.keyStatus.doubleClick = 0;
+        
         
         return true;
     }
@@ -240,7 +244,7 @@ class Player {
                 if (Stage.getPuyoInfo(col, row) != null) {
                     row--;
                 } else {
-                    Player.topPuyoRows[col] = row;
+                    Player.topRowPuyos[col] = row;
                     flag = true;
                 }
             }
@@ -268,8 +272,8 @@ class Player {
         // 自ぷよの落下位置を表示
         const cx = Player.playerPuyoStatus.x;
         const rx = cx + Player.playerPuyoStatus.dx;
-        let cy = Player.topPuyoRows[cx];
-        let ry = Player.topPuyoRows[rx];
+        let cy = Player.topRowPuyos[cx];
+        let ry = Player.topRowPuyos[rx];
                 
         if (Player.playerPuyoStatus.dy === 1) {
             // 子ぷよが下の場合、軸ぷよの落下表示の高さを１段上げる
@@ -491,168 +495,183 @@ class Player {
 
     // 回転ルーチン
     static detectRotate() {
-        // 回転ボタンが押された場合の処理
-        if (Player.keyStatus.ccw || Player.keyStatus.cw) {
-            //
-            const x = Player.playerPuyoStatus.x;
-            //
-            // const y = Player.playerPuyoStatus.y + (Player.groundedFrame === 0 ? 1 : 0);
-            const y = Player.playerPuyoStatus.y + (!Player.groundedFlag ? 1 : 0);
-            const rotation = Player.playerPuyoStatus.rotation;
-            let canRotate = true;
-            // canRotate = true;
+        let canRotate = false;
 
-            let cx = 0;
-            let cy = 0;
-            let rotateDirection = 0;
-
-            if (Player.keyStatus.ccw) {
-                rotateDirection = 1;
-
-                if (rotation === 0) {
-                    //
-                } else if (rotation === 90) {
-                    //
-                    //
-                    if (Stage.getPuyoInfo(x-1, y)) {
-                        //
-                        cx = 1;
-                        //
-                        if (Stage.getPuyoInfo(x+1, y)) {
-                            canRotate  = false;
-                        }
-                    }
-                } else if (rotation === 180) {
-                    //
-                    //
-                    if (Stage.getPuyoInfo(x, y+1)) {
-                        //
-                        cy = -1;
-                    }
-                    // // 斜め下のぷよは無視する
-                    // if (Stage.getPuyoInfo(x-1, y+1)) {
-                    //     //
-                    //     cy = -1;
-                    // }
-                } else if (rotation === 270) {
-                    //
-                    //
-                    if (Stage.getPuyoInfo(x+1, y)) {
-                        //
-                        cx = -1;
-                        //
-                        if (Stage.getPuyoInfo(x-1, y)) {
-                            //
-                            canRotate = false;
-                        }
-                    }
-                }
-            } else {
-                rotateDirection = -1;
-
-                if (rotation === 180) {
-                    //
-                } else if (rotation === 90) {
-                    //
-                    //
-                    if (Stage.getPuyoInfo(x+1, y)) {
-                        //
-                        cx = -1;
-                        //
-                        if (Stage.getPuyoInfo(x-1, y)) {
-                            canRotate  = false;
-                        }
-                    }
-                } else if (rotation === 0) {
-                    //
-                    //
-                    if (Stage.getPuyoInfo(x, y+1)) {
-                        //
-                        cy = -1;
-                    }
-                    // // 斜め下のぷよは無視する
-                    // if (Stage.getPuyoInfo(x+1, y+1)) {
-                    //     //
-                    //     cy = -1;
-                    // }
-                } else if (rotation === 270) {
-                    //
-                    //
-                    if (Stage.getPuyoInfo(x-1, y)) {
-                        //
-                        cx = 1;
-                        //
-                        if (Stage.getPuyoInfo(x+1, y)) {
-                            //
-                            canRotate = false;
-                        }
-                    }
-                }
-            }
-
-            if (canRotate) {
+        // クイックターンフラグが立っていない場合に回転可能かチェック
+        if (Player.keyStatus.doubleClick === 0) {
+            // 回転ボタンが押された場合の処理
+            if (Player.keyStatus.ccw || Player.keyStatus.cw) {
                 //
-                if (cy === -1) {
-                    // if (Player.groundedFrame > 0) {
-                    if (Player.groundedFlag) {
+                const x = Player.playerPuyoStatus.x;
+                //
+                // const y = Player.playerPuyoStatus.y + (Player.groundedFrame === 0 ? 1 : 0);
+                const y = Player.playerPuyoStatus.y + (!Player.groundedFlag ? 1 : 0);
+                const rotation = Player.playerPuyoStatus.rotation;
+                // let canRotate = true;
+                canRotate = true;
+
+                let cx = 0;
+                let cy = 0;
+                let rotateDirection = 0;
+
+                if (Player.keyStatus.ccw) {
+                    rotateDirection = 1;
+
+                    if (rotation === 0) {
                         //
-                        Player.playerPuyoStatus.y -= 1;
-                        // Player.groundedFrame = 0;
-                        Player.groundedFlag = false;
+                    } else if (rotation === 90) {
+                        //
+                        //
+                        if (Stage.getPuyoInfo(x-1, y)) {
+                            //
+                            cx = 1;
+                            //
+                            if (Stage.getPuyoInfo(x+1, y)) {
+                                canRotate  = false;
+                            }
+                        }
+                    } else if (rotation === 180) {
+                        //
+                        //
+                        if (Stage.getPuyoInfo(x, y+1)) {
+                            //
+                            cy = -1;
+                        }
+                        // // 斜め下のぷよは無視する
+                        // if (Stage.getPuyoInfo(x-1, y+1)) {
+                        //     //
+                        //     cy = -1;
+                        // }
+                    } else if (rotation === 270) {
+                        //
+                        //
+                        if (Stage.getPuyoInfo(x+1, y)) {
+                            //
+                            cx = -1;
+                            //
+                            if (Stage.getPuyoInfo(x-1, y)) {
+                                //
+                                canRotate = false;
+                            }
+                        }
                     }
-                    Player.playerPuyoStatus.top = Player.playerPuyoStatus.y * Config.puyoImageHeight;
+                } else {
+                    rotateDirection = -1;
+
+                    if (rotation === 180) {
+                        //
+                    } else if (rotation === 90) {
+                        //
+                        //
+                        if (Stage.getPuyoInfo(x+1, y)) {
+                            //
+                            cx = -1;
+                            //
+                            if (Stage.getPuyoInfo(x-1, y)) {
+                                canRotate  = false;
+                            }
+                        }
+                    } else if (rotation === 0) {
+                        //
+                        //
+                        if (Stage.getPuyoInfo(x, y+1)) {
+                            //
+                            cy = -1;
+                        }
+                        // // 斜め下のぷよは無視する
+                        // if (Stage.getPuyoInfo(x+1, y+1)) {
+                        //     //
+                        //     cy = -1;
+                        // }
+                    } else if (rotation === 270) {
+                        //
+                        //
+                        if (Stage.getPuyoInfo(x-1, y)) {
+                            //
+                            cx = 1;
+                            //
+                            if (Stage.getPuyoInfo(x+1, y)) {
+                                //
+                                canRotate = false;
+                            }
+                        }
+                    }
+                }
+
+                if (canRotate) {
+                    //
+                    if (cy === -1) {
+                        // if (Player.groundedFrame > 0) {
+                        if (Player.groundedFlag) {
+                            //
+                            Player.playerPuyoStatus.y -= 1;
+                            // Player.groundedFrame = 0;
+                            Player.groundedFlag = false;
+                        }
+                        Player.playerPuyoStatus.top = Player.playerPuyoStatus.y * Config.puyoImageHeight;
+                        
+                        // 昇竜ぷよ対応のため１段強引き上げたいが失敗
+                        // （接地判定されず無限回しになってしまう）
+                        // Player.playerPuyoStatus.y -= 1;
+                        // Player.playerPuyoStatus.top = (Player.playerPuyoStatus.y + 0.6) * Config.puyoImageHeight;
+                        // Player.groundedFlag = true;
+                    }
+                    //
+                    Player.rotateStartFrame = frame;
+                    Player.rotateBeforeLeft = x*Config.puyoImageWidth;
+                    Player.rotateAfterLeft = (x + cx)*Config.puyoImageWidth;
+                    Player.rotateFromRotation = Player.playerPuyoStatus.rotation;
+                    //
+                    Player.playerPuyoStatus.x += cx;
+
+                    Player.nextRotation = (Player.playerPuyoStatus.rotation + rotateDirection * 90 + 360) % 360;
                     
-                    // 昇竜ぷよ対応のため１段強引き上げたいが失敗
-                    // （接地判定されず無限回しになってしまう）
-                    // Player.playerPuyoStatus.y -= 1;
-                    // Player.playerPuyoStatus.top = (Player.playerPuyoStatus.y + 0.6) * Config.puyoImageHeight;
-                    // Player.groundedFlag = true;
+                    const dCombi = [[1, 0], [0, -1], [-1, 0], [0, 1]][Player.nextRotation / 90];
+                    Player.playerPuyoStatus.dx = dCombi[0];
+                    Player.playerPuyoStatus.dy = dCombi[1];
+
+                    controllingState.rotating = rotateDirection;
                 }
-                //
-                Player.rotateStartFrame = frame;
-                Player.rotateBeforeLeft = x*Config.puyoImageWidth;
-                Player.rotateAfterLeft = (x + cx)*Config.puyoImageWidth;
-                Player.rotateFromRotation = Player.playerPuyoStatus.rotation;
-                //
-                Player.playerPuyoStatus.x += cx;
 
-                Player.nextRotation = (Player.playerPuyoStatus.rotation + rotateDirection * 90 + 360) % 360;
-                
-                const dCombi = [[1, 0], [0, -1], [-1, 0], [0, 1]][Player.nextRotation / 90];
-                Player.playerPuyoStatus.dx = dCombi[0];
-                Player.playerPuyoStatus.dy = dCombi[1];
-
-                controllingState.rotating = rotateDirection;
+                // ダブルクリックでクイックターンを実現
+                // 回転不可だったときに「クリック1回」のフラグを立てる
+                if (!canRotate) {
+                    Player.keyStatus.doubleClick = 1;
+                    Player.clickStartFrame = frame;
+                    // 回転ボタン押しっぱなしでクイックターンになるのを防止
+                    Player.keyStatus.ccw = false;
+                    Player.keyStatus.cw = false;
+                }
             }
-
-            // // ダブルクリックでクイックターンを実現
-            // // 回転不可だったときにダブルクリックを確認
-            // if (!canRotate) {
-            //     if (Player.keyStatus.doubleClick === 0) {
-            //         Player.keyStatus.doubleClick = 1;
-            //         Player.clickStartFrame = frame;
-
-            //     } else if (Player.keyStatus.doubleClick === 1) {
-            //         if (!Player.keyStatus.ccw) {
-            //             Player.keyStatus.doubleClick = 2;
-            //         }
-
-            //     } else if (Player.keyStatus.doubleClick === 2) {
-            //         const clickInterval = frame - Player.clickStartFrame;
-            //         if (clickInterval < 30) {
-
-            //             console.log("Quick Turn");
-
-            //         }
-            //     }
-            // }
         }
     }
 
     // クイックターンルーチン
-    static detectQuickTurn() {
-        // クイックターンボタンが押された場合の処理：ターン可能か判定
+    static detectQuickTurn(frame) {
+        // 回転ボタンの連打を検出
+        if (Player.keyStatus.doubleClick === 1) {
+            // 1クリック目からの経過時間が許容値以内なら、連打と認定
+            const clickInterval = frame - Player.clickStartFrame;
+            if (clickInterval < Config.clickIntervalMargin) {
+                if (Player.keyStatus.ccw) {
+                    Player.keyStatus.doubleClick = 2;
+                    quickTurnDirection = 1;
+                } else if (Player.keyStatus.cw) {
+                    Player.keyStatus.doubleClick = 2;
+                    quickTurnDirection = -1;
+                }
+            } else {
+                Player.keyStatus.doubleClick = 0;
+            }
+        }
+
+        // クイックターンボタンが押された場合の処理：ターン判定に進むための設定
         if (Player.keyStatus.quick) {
+            Player.keyStatus.doubleClick = 2;
+            quickTurnDirection = 1;
+        }
+
+        if (Player.keyStatus.doubleClick === 2) {
             const {x, y, dy} = Player.playerPuyoStatus;
 
             // クイックターン可能か確認
@@ -678,10 +697,11 @@ class Player {
                 Player.rotateAfterLeft = Player.rotateBeforeLeft;
                 Player.dummyQtTop = Player.playerPuyoStatus.top;
                 Player.rotateFromRotation = Player.playerPuyoStatus.rotation;
-                
-                return "quickTurn";
+
+                return true;
             }
         }
+        return false;
     }
 
 
@@ -722,12 +742,6 @@ class Player {
         //
         Player.setPlayerPuyoPosition(frame);
 
-        // クイックターン可能か判定
-        const tempGameState = Player.detectQuickTurn();
-        if (tempGameState === "quickTurn") {
-            return tempGameState
-        }
-
         // 横移動中でない場合、横移動可能か判定
         if (!controllingState.moving) {
             Player.detectMove();
@@ -742,6 +756,12 @@ class Player {
         if (controllingState.moving || controllingState.rotating) {
             return "controlling";
         }
+
+        // クイックターン可能か判定
+        if (Player.detectQuickTurn(frame)) {
+            return "quickTurn"
+        }
+
         return "playing";
     }
 
@@ -797,6 +817,9 @@ class Player {
         // Player.setPlayerPuyoPosition(frame);
 
         if (ratio === 1) {
+            // 回転ボタン押しっぱなしで回転し続けるのを防止
+            Player.keyStatus.ccw = false;
+            Player.keyStatus.cw = false;
             //
             return true;
         }
@@ -804,9 +827,9 @@ class Player {
     }
 
     // クイックターンのアニメーション
-    static quickTurnPuyo(frame) {
+    static quickTurnPuyo(frame, rotateDirection) {
 
-        const rotateDirection = 1;
+        // const rotateDirection = 1;
 
         let ratio = (frame - Player.quickStartFrame) / Config.quickTurnFrames;
         if (ratio > 1) {
@@ -827,15 +850,20 @@ class Player {
             // const playerPuyoCenter = Player.dummyQtTop + Player.playerPuyoStatus.dy * Config.puyoImageHeight / 2;
             const playerPuyoCenter = Player.dummyQtTop + Config.puyoImageHeight / 2;
             Player.playerPuyoStatus.top = playerPuyoCenter - Config.puyoImageHeight /2 * Math.sin((Player.rotateFromRotation + 180 + ratio * 180) * Math.PI / 180);
-            Player.playerPuyoStatus.left = Player.rotateBeforeLeft + Config.puyoImageHeight /2 * Math.cos((Player.rotateFromRotation + 180 + ratio * 180) * Math.PI / 180);
+            Player.playerPuyoStatus.left = Player.rotateBeforeLeft + Config.puyoImageHeight /2 * Math.cos((Player.rotateFromRotation + 180 + rotateDirection * ratio * 180) * Math.PI / 180);
 
             // 子ぷよの座標回転
-            Player.playerPuyoStatus.rotation = (Player.rotateFromRotation + ratio * 180) % 360;
+            Player.playerPuyoStatus.rotation = (Player.rotateFromRotation + rotateDirection * ratio * 180) % 360;
         }
 
         Player.setPlayerPuyoPosition(frame);
 
         if (ratio === 1) {
+            // クイックターンボタン押しっぱなしで回転し続けるのを防止
+            Player.keyStatus.quick = false;
+            // もしくは、回転ボタン連打フラグをリセット
+            Player.keyStatus.doubleClick = 0;
+
             return true;
         }
         return false;

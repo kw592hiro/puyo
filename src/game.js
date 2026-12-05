@@ -136,6 +136,7 @@ function startGame() {
 let colorLevel = 0;
 let gameState;
 let controllingState;
+let quickTurnDirection;
 let frame;
 let comboCount = 0;
 let ojamaComboTotal = 0
@@ -164,6 +165,7 @@ function initialize() {
         moving: false,
         rotating: 0
     }
+    quickTurnDirection = 0;
     //
     frame = 0;
     frameBatankyu = 0;
@@ -258,7 +260,7 @@ function gameLoop() {
             gameState = Player.update(frame);
             break;
         case "quickTurn":
-            if (Player.quickTurnPuyo(frame)) {
+            if (Player.quickTurnPuyo(frame, quickTurnDirection)) {
                 gameState = "playing";
             }
             break;

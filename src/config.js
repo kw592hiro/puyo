@@ -38,13 +38,14 @@ class Config {
     static zenkeshiDuration = 150;      // 全消しアニメーション時間[msec]
 
     static playerFallingSpeed = 0.9;    // プレイ中の自由落下スピード
-    static dropFrames = 20;             // 落下をカクカクにするためのフレーム数
+    static dropFrames = 15;             // 落下をカクカクにするためのフレーム数
     static playerLockDelayFrames = 25;  // 何フレーム接地したらぷよを固定するか
     static playerDownSpeed = 10;        // 高速落下スピード
     static playerMoveFrames = 10;       // 左右移動のフレーム数
     static playerRotateFrames = 10;     // 回転のフレーム数
     static quickTurnFrames = 10;        // クイックターンのフレーム数
     static edgePeriod = 30;             // 軸ぷよの輪郭の点滅周期フレーム数
+    static clickIntervalMargin = 30     // クイックターン連打のインターバル許容値
 
     static scoreHeight = 33;
     static comboBonusTable = [0, 0, 8, 16, 32, 64, 96, 128, 160, 192, 224, 256, 288, 320, 352, 384, 416, 448, 512, 544, 576, 608, 640, 672];
