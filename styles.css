@@ -77,6 +77,10 @@ body {
     display: none;
 }
 
+#btnQuick {
+    display: none;
+}
+
 #gameStage {
     display: flex;
     position: relative;
