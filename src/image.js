@@ -3,6 +3,7 @@ class GameImage {
     static edgeImageList = null;
     static positionImageList = null;
     static yokokuImageList = null;
+    static comboImageList = null;
     static randomNumbersList = null;
     static digitImageList = null;
     static batankyuImage = null;
@@ -78,11 +79,24 @@ class GameImage {
             GameImage.yokokuImageList[i] = image;
         }
 
+        // 連鎖数の画像
+        GameImage.comboImageList = [];
+        for (let i = 0; i < Config.comboMax; i++) {
+            const image =document.getElementById("combo_" + (i+1));
+            image.removeAttribute('id');
+            image.height = Config.puyoImageHeight * Config.comboImageMax;
+            image.style.position = 'absolute';
+            image.style.transform = "translate(-50%, -50%)";    // 画像位置を中心座標で指定
+            GameImage.comboImageList[i] = image;
+        }
+
         //
         GameImage.batankyuImage = document.getElementById("batankyu");
         GameImage.batankyuImage.width = Config.puyoImageWidth * Config.stageCols;
         GameImage.batankyuImage.style.position = "absolute";
     }
+
+
 
     // ゲームに登場するぷよの色をランダムに選択する
     static randomPuyoColor() {
@@ -115,6 +129,11 @@ class GameImage {
         return image;
     }
     
+    static getComboImage(comboNumber) {
+        const image = GameImage.comboImageList[comboNumber - 1].cloneNode(true);
+        return image;
+    }
+
     static getYokokuImage(yokoku) {
         const image = GameImage.yokokuImageList[yokoku].cloneNode(true);
         return image;

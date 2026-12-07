@@ -16,9 +16,9 @@ class Controls {
             btn.style.boxShadow = '0 ' + Config.btnHeight * 0.05 + 'px ' + Config.btnHeight * 0.1 + 'px rgba(0,0,0,0.2)'
         }
         
-        // for (const btn of document.getElementsByClassName("tall")) {
-        //     btn.style.height = Config.btnHeight * 1.8 + 'px';
-        // }
+        for (const btn of document.getElementsByClassName("tall")) {
+            btn.style.height = Config.btnHeight * 1.8 + 'px';
+        }
 
         for (const btn of document.getElementsByClassName('wide')) {
             btn.style.width = Config.btnHeight * 1.6 + 'px';

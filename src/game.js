@@ -29,8 +29,9 @@ function checkOrientation(falgGameStart) {
 
 // ステージサイズを画面に合わせて最適化
 function gameStageScaling() {
-    const scale = window.innerHeight / 
-                    (Score.scoreElement.offsetTop + Score.scoreElement.offsetHeight- Config.puyoImageHeight);
+    const scale =
+        window.innerHeight / ((Config.stageRows - 1) * Config.puyoImageHeight + Config.scoreHeight);
+        // window.innerHeight / (Score.scoreElement.offsetTop + Score.scoreElement.offsetHeight- Config.puyoImageHeight);
     document.getElementById("gameStage").style.transform = "scale(" + scale + ")";
 }
 
@@ -136,10 +137,12 @@ function startGame() {
 let colorLevel = 0;
 let gameState;
 let controllingState;
+let comboState;     // 1連鎖目、2連鎖目・・・の各画像表示中のフラグの配列
+let lastCombo;      // 直前の連鎖数を記憶
 let quickTurnDirection;
 let frame;
-let comboCount = 0;
-let ojamaComboTotal = 0
+let comboCount;
+let ojamaComboTotal;
 let frameBatankyu;
 
 function initialize() {
@@ -165,7 +168,11 @@ function initialize() {
         moving: false,
         rotating: 0
     }
+    comboState = [];
     quickTurnDirection = 0;
+    comboCount = 0;
+    lastCombo = 0;
+    ojamaComboTotal = 0
     //
     frame = 0;
     frameBatankyu = 0;
@@ -184,7 +191,7 @@ function gameLoop() {
             break;
         case "checkFallingPuyo":
             //
-            if (Stage.checkFallingPuyo()) {
+            if (Stage.checkFallingPuyo(frame)) {
                 gameState = "fallingPuyo";
             } else {
                 gameState = "checkPuyoErase";
@@ -202,6 +209,13 @@ function gameLoop() {
             if (eraseInfo) {
                 gameState = "erasingPuyo";
                 comboCount++;
+
+                // 連鎖数画像のフェードアウト時間を確保するため、直前の連鎖数を保存
+                lastCombo = comboCount;
+                
+                // 連鎖数画像表示設定
+                comboState[comboCount] = true;
+                Stage.prepareComboImage(frame);
                 //
                 Score.addComboScore(comboCount, eraseInfo.piece, eraseInfo.color);
 
@@ -214,6 +228,7 @@ function gameLoop() {
                     //
                     Score.addScore(Config.zenkeshiBonus);
                 }
+                
                 comboCount = 0;
                 ojamaComboTotal = 0;
                 gameState ="createPlayerPuyo";
@@ -289,6 +304,16 @@ function gameLoop() {
             GameImage.updateBatankyu(frame);
             break;
     }
+
+    // 連鎖数画像表示
+    for (let i = 1; i <= lastCombo; i++) {
+        if (comboState[i]) {
+            if (!Stage.displayComboImage(i, frame)) {
+                comboState[i] = false;
+            }
+        }
+    }
+
     frame++;
     // setTimeout(gameLoop, 1000/10);
     setTimeout(gameLoop, 1000/60);

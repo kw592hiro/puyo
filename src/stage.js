@@ -5,7 +5,10 @@ class Stage {
     static puyoCount = 0;
     static fallingPuyoInfoList = [];
     static eraseStartFrame = 0;
+    static comboImageStartFrame = [];   // 0;
+    static fallStartFrame = 0;
     static erasingInfoList = [];
+    static comboImage = []; // null;
     static zenkeshiImage = null;
     static next1stElement = null;
     static next2ndElement = null;
@@ -211,7 +214,8 @@ class Stage {
     }
 
     //
-    static checkFallingPuyo() {
+    static checkFallingPuyo(startFrame) {
+        Stage.fallStartFrame = startFrame;
         Stage.fallingPuyoInfoList = [];
 
         //
@@ -357,11 +361,12 @@ class Stage {
         }
         return null;
     }
-
+    
     //
-    static erasePuyo(frame) {
-        const elapsedFrame = frame - Stage.eraseStartFrame;
+    static erasePuyo(currentFrame) {
+        const elapsedFrame = currentFrame - Stage.eraseStartFrame;
         const ratio = elapsedFrame / Config.eraseAnimationFrames;
+
         if (ratio >= 1) {
             //
             for (const info of Stage.erasingInfoList) {
@@ -411,6 +416,78 @@ class Stage {
     static hideZenkeshi() {
         Stage.zenkeshiImage.style.transition = "opacity " + Config.zenkeshiDuration + "ms linear";
         Stage.zenkeshiImage.style.opacity = "0";
+    }
+
+    // 連鎖数画像の表示位置を決める（消えるぷよの重心を計算）
+    static prepareComboImage(currentFrame) {
+        Stage.comboImageStartFrame[comboCount] = currentFrame;
+        let x = 0;
+        let y = 0;
+        let imageCenterX = 0;
+        let imageCenterY = 0;
+
+        for (const info of Stage.erasingInfoList) {
+            x += info.x;
+            y += info.y;
+        }
+        x /= Stage.erasingInfoList.length;
+        y /= Stage.erasingInfoList.length;
+
+        imageCenterX = (x + 0.5) * Config.puyoImageWidth;
+        imageCenterY = (y + 0.5) * Config.puyoImageHeight;
+        
+        Stage.comboImage[comboCount] = GameImage.getComboImage(comboCount);
+        Stage.stageElement.appendChild(Stage.comboImage[comboCount]);
+
+        // 画像がステージ外にはみ出さないよう調整
+        const comboImageWidth = Stage.comboImage[comboCount].width;
+        const comboImageHeight = Stage.comboImage[comboCount].height;
+
+        if ((imageCenterX - comboImageWidth / 2) < 0) {
+            imageCenterX = comboImageWidth / 2
+        }
+        if ((imageCenterX + comboImageWidth / 2) > Config.stageCols * Config.puyoImageWidth) {
+            imageCenterX = Config.stageCols * Config.puyoImageWidth - comboImageWidth / 2
+        }
+        if ((imageCenterY - comboImageHeight / 2) < 0) {
+            imageCenterY = comboImageHeight / 2
+        }
+        if ((imageCenterY + comboImageHeight / 2) > Config.stageRows * Config.puyoImageHeight) {
+            imageCenterY = Config.stageRows * Config.puyoImageHeight - comboImageHeight / 2
+        }
+
+        // 初期位置に小さく表示（隠して）
+        Stage.comboImage[comboCount].style.display = 'none';
+        Stage.comboImage[comboCount].style.left = imageCenterX + 'px';
+        Stage.comboImage[comboCount].style.top = imageCenterY + 'px';
+        Stage.comboImage[comboCount].style.zIndex = 200 + comboCount;
+    }
+
+    static displayComboImage(comboNumber, currentFrame) {
+        const elapsedFrame = currentFrame - Stage.comboImageStartFrame[comboNumber];
+        const expandStartFrame = Config.comboImageWaitFrames;
+        const keepStartFrame = expandStartFrame + Config.comboImageExpandFrames;
+        const FadeOutStartFrame = keepStartFrame + Config.comboImageKeepFrames;
+
+        if (elapsedFrame === expandStartFrame) {
+            Stage.comboImage[comboNumber].style.display = 'block';
+            Stage.comboImage[comboNumber].style.height = Config.puyoImageHeight * Config.comboImageMin;
+        }
+        
+        if ((expandStartFrame <= elapsedFrame) && (elapsedFrame < keepStartFrame)) {
+            const ratio = (elapsedFrame - expandStartFrame) / Config.comboImageExpandFrames;
+            const comboImageScale = Config.comboImageMin + (Config.comboImageMax - Config.comboImageMin) * ratio;
+            Stage.comboImage[comboNumber].style.height = Config.puyoImageHeight * comboImageScale + 'px';
+        } else if (FadeOutStartFrame <= elapsedFrame) {
+            const ratio = (elapsedFrame - FadeOutStartFrame) / Config.comboImageOutFrames;
+            if (ratio < 1) {
+                Stage.comboImage[comboNumber].style.opacity = 1 - ratio;
+            } else {
+                Stage.stageElement.removeChild(Stage.comboImage[comboNumber]);
+                return false;
+            }           
+        }
+        return true;
     }
 
     // 予告ぷよを表示
