@@ -40,6 +40,11 @@ function gameStageScaling() {
         window.innerHeight / ((Config.stageRows - 1) * Config.puyoImageHeight + Config.scoreHeight);
         // window.innerHeight / (Score.scoreElement.offsetTop + Score.scoreElement.offsetHeight- Config.puyoImageHeight);
     document.getElementById("gameStage").style.transform = "scale(" + scale + ")";
+
+    
+    
+    console.log(scale);
+    
 }
 
 // レベル（色数）に応じて設定
