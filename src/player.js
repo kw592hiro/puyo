@@ -8,6 +8,7 @@ class Player {
     static rotatingPositionElement = null;
     static centerEdgeElement = null;
     static topRowPuyos = null;
+    static flushPuyoList = null;
     static groundedFrame = 0;
     static keyStatus = null;
     static moveStartFrame = 0;
@@ -37,6 +38,9 @@ class Player {
 
         // 積んであるぷよの最上段の配列
         Player.topRowPuyos = [];
+
+        // 自ぷよの落下により消えるぷよのリスト
+        Player.flushPuyoList = [];
 
         //
         document.addEventListener("keydown", (event) => {
@@ -221,6 +225,7 @@ class Player {
             rotating: 0
         }
         Player.keyStatus.doubleClick = 0;   // クイックターンのためのダブルクリックフラグをリセット
+        Player.flushPuyoList = [];          // 自ぷよ落下で消えるぷよリスト
 
         // 積んであるぷよの最上段を検索
         Player.searchTopPuyo();
@@ -228,8 +233,6 @@ class Player {
         //
         Player.setPlayerPuyoPosition(frame);
 
-        
-        
         return true;
     }
 
@@ -261,7 +264,7 @@ class Player {
         Player.centerEdgeElement.style.top = Player.playerPuyoStatus.top - Config.puyoImageHeight * 0.1 + "px";
 
         // 軸ぷよの輪郭線を点滅させる
-        Player.centerEdgeElement.style.opacity = (1 + Math.sin(2 * Math.PI * frame / Config.edgePeriod)) / 2;
+        Player.centerEdgeElement.style.opacity = (1 + Math.sin(2 * Math.PI * frame / Config.flushPeriod)) / 2;
 
         //
         const x = Player.playerPuyoStatus.left + Math.cos(Player.playerPuyoStatus.rotation * Math.PI / 180) * Config.puyoImageWidth;
@@ -287,6 +290,20 @@ class Player {
         Player.centerPositionElement.style.top = cy * Config.puyoImageHeight + "px";
         Player.rotatingPositionElement.style.left = rx * Config.puyoImageWidth + "px";
         Player.rotatingPositionElement.style.top = ry * Config.puyoImageHeight + "px";
+
+        // 自ぷよが今の位置で落下した場合に消えるぷよを点滅
+        if (Stage.checkWillErasePuyo(cx, cy, rx, ry)) {
+            Player.flushPuyoList = Stage.willErasePuyoList;
+            for  (const flushPuyo of Player.flushPuyoList) {
+                flushPuyo.puyoInfo.element.style.opacity
+                = (Config.willEraseAmplitude + Math.sin(2 * Math.PI * frame / Config.flushPeriod)) / (Config.willEraseAmplitude + 1);
+            }
+        } else {
+            // 一度点滅したぷよが、自ぷよの移動によって消去対象から外れた場合、透明度を1に戻す
+            for  (const flushPuyo of Player.flushPuyoList) {
+                flushPuyo.puyoInfo.element.style.opacity = 1;
+            }
+        }
     }
 
     //

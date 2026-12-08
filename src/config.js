@@ -35,24 +35,27 @@ class Config {
     static fallingSpeed  = 5;   // 自由落下のスピード
     static erasePuyoCount = 4;  // ぷよが消える連結数
     static comboMax = 19;       // 最大連鎖数
+    
     static eraseAnimationFrames = 30;   // ぷよ消去アニメーションのフレーム数
     static comboImageWaitFrames = 15;   // 連鎖数画像表示開始までのフレーム数
     static comboImageExpandFrames = 15; // 連鎖数画像拡大のフレーム数
     static comboImageKeepFrames = 15;   // 連鎖数画像維持のフレーム数
     static comboImageOutFrames = 15;    // 連鎖数画像フェードアウトのフレーム数
-    static zenkeshiDuration = 150;      // 全消しアニメーション時間[msec]
     static comboImageMin = 0.5;         // 連鎖数画像の最小サイズ
     static comboImageMax = 1.5;         // 連鎖数画像の最大サイズ
+    static zenkeshiDuration = 150;      // 全消しアニメーション時間[msec]
 
     static playerFallingSpeed = 0.9;    // プレイ中の自由落下スピード
-    static dropFrames = 15;             // 落下をカクカクにするためのフレーム数
-    static playerLockDelayFrames = 25;  // 何フレーム接地したらぷよを固定するか
     static playerDownSpeed = 10;        // 高速落下スピード
+    static dropFrames = 15;             // 落下をカクカクにするためのフレーム数
     static playerMoveFrames = 10;       // 左右移動のフレーム数
     static playerRotateFrames = 10;     // 回転のフレーム数
     static quickTurnFrames = 10;        // クイックターンのフレーム数
-    static edgePeriod = 30;             // 軸ぷよの輪郭の点滅周期フレーム数
     static clickIntervalMargin = 30     // クイックターン連打のインターバル許容値
+    static playerLockDelayFrames = 25;  // 何フレーム接地したらぷよを固定するか
+
+    static flushPeriod = 30;            // 軸ぷよの輪郭と消えるぷよの点滅周期フレーム数
+    static willEraseAmplitude = 5;      // 自ぷよ落下で消えるぷよの点滅強度 
 
     static scoreHeight = 33;
     static comboBonusTable = [0, 0, 8, 16, 32, 64, 96, 128, 160, 192, 224, 256, 288, 320, 352, 384, 416, 448, 512, 544, 576, 608, 640, 672];
