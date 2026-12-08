@@ -12,6 +12,13 @@ window.addEventListener("load", () => {
 
 // 画面が縦長の場合、横回転を待ち検出
 window.addEventListener("resize", () => {
+
+    console.log(
+        window.innerWidth,
+        window.innerHeight
+    );
+
+    
     // 横長かどうか確認し、ゲームスタート
     checkOrientation(isGameStart);
 });
