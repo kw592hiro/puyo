@@ -206,7 +206,7 @@ function gameLoop() {
             break;
         case "fallingPuyo":
             //
-            if (!Stage.fallPuyo()) {
+            if (!Stage.fallPuyo(frame)) {
                 // gameState = "checkPuyoErase";
                 gameState = "shaking";
             }

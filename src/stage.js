@@ -255,7 +255,7 @@ class Stage {
     }
 
     //
-    static fallPuyo() {
+    static fallPuyo(currentFrame) {
         let isFalling = false;
         for (const fallingPuyoInfo of Stage.fallingPuyoInfoList) {
             if (!fallingPuyoInfo.falling) {
@@ -280,13 +280,28 @@ class Stage {
             fallingPuyoInfo.element.style.top = position + "px";
         }
 
+        // 全ぷよの落下が完了したときのフレーム数を記録
+        if (!isFalling) {
+            Stage.shakeStartFrame = currentFrame;
+        }
         return isFalling;
     }
 
     // 落下したぷよが震える処理
     static shakePuyo(currentFrame) {
-        Stage.shakeStartFrame = currentFrame;
-        return false;
+        const elapsedFrame = currentFrame - Stage.shakeStartFrame;
+        const sideScale = Config.sahkeSideMargin * Math.sin(2 * Math.PI * elapsedFrame / Config.shakePeriod)
+
+        for (const fallingPuyoInfo of Stage.fallingPuyoInfoList) {
+            fallingPuyoInfo.element.style.left += Config.puyoImageWidth * sideScale + "px";
+            fallingPuyoInfo.element.style.width = Config.puyoImageWidth * (1 - sideScale * 2) + "px";
+        }
+
+        // 2周期までは震えるのを継続
+        if (elapsedFrame >= Config.shakePeriod * 2) {
+            return false;
+        }
+        return true;
     }
 
     //
