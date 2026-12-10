@@ -227,11 +227,14 @@ class Player {
         Player.keyStatus.doubleClick = 0;   // クイックターンのためのダブルクリックフラグをリセット
         Player.flushPuyoList = [];          // 自ぷよ落下で消えるぷよリスト
 
-        // 積んであるぷよの最上段を検索
+        // 自ぷよ発生時の盤面で積んであるぷよの最上段を検索
         Player.searchTopPuyo();
 
         //
         Player.setPlayerPuyoPosition(frame);
+
+        // 自ぷよ落下位置表示＆消えるぷよの点滅
+        Player.showPositionAndFlushing(frame);
 
         return true;
     }
@@ -272,6 +275,12 @@ class Player {
         Player.rotatingPuyoElement.style.left = x + "px";
         Player.rotatingPuyoElement.style.top = y + "px";
 
+        // // 自ぷよの落下位置を表示
+        // Player.showPositionAndFlushing(frame);
+    }
+
+    // 自ぷよの落下位置表示および消えるぷよの点滅
+    static showPositionAndFlushing(frame) {
         // 自ぷよの落下位置を表示
         const cx = Player.playerPuyoStatus.x;
         const rx = cx + Player.playerPuyoStatus.dx;
@@ -292,11 +301,11 @@ class Player {
         Player.rotatingPositionElement.style.top = ry * Config.puyoImageHeight + "px";
 
         // 自ぷよが今の位置で落下した場合に消えるぷよを点滅
-        if (Stage.checkWillErasePuyo(cx, cy, rx, ry)) {
-            Player.flushPuyoList = Stage.willErasePuyoList;
+        if (Stage.checkflushingPuyo(cx, cy, rx, ry)) {
+            Player.flushPuyoList = Stage.flushingPuyoList;
             for  (const flushPuyo of Player.flushPuyoList) {
                 flushPuyo.puyoInfo.element.style.opacity
-                = (Config.willEraseAmplitude + Math.sin(2 * Math.PI * frame / Config.flushPeriod)) / (Config.willEraseAmplitude + 1);
+                = (Config.flushingAmplitude + Math.sin(2 * Math.PI * frame / Config.flushPeriod)) / (Config.flushingAmplitude + 1);
             }
         } else {
             // 一度点滅したぷよが、自ぷよの移動によって消去対象から外れた場合、透明度を1に戻す
@@ -746,6 +755,9 @@ class Player {
         }
 
         Player.setPlayerPuyoPosition(frame);
+
+        // 自ぷよ落下位置表示＆消えるぷよの点滅
+        Player.showPositionAndFlushing(frame);
     }
 
 

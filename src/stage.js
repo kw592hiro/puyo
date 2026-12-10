@@ -8,7 +8,7 @@ class Stage {
     static comboImageStartFrame = [];
     static fallStartFrame = 0;
     static erasingInfoList = [];
-    static willErasePuyoList = [];
+    static flushingPuyoList = [];
     static comboImage = [];
     static zenkeshiImage = null;
     static next1stElement = null;
@@ -560,50 +560,11 @@ class Stage {
     }
 
     // 自ぷよが今の位置で落下した場合に消えるぷよを検索
-    static checkWillErasePuyo(centerX, centerY, rotatingX, rotatingY) {
-        Stage.willErasePuyoList = [];
-        let flag = false;
-
-        //
-        // const checkConnectedPuyo = (x, y, connectedInfoList = []) => {
-        //     //
-        //     const originalPuyoInfo = Stage.getPuyoInfo(x, y);
-        //     if (!originalPuyoInfo) {
-        //         //
-        //         return connectedInfoList;
-        //     }
-        //     //
-        //     connectedInfoList.push({
-        //         x: x,
-        //         y: y,
-        //         puyoInfo: originalPuyoInfo
-        //     });
-        //     Stage.removePuyoInfo(x, y);
-
-        //     //
-        //     const directionList = [[0,1], [1,0], [0,-1], [-1,0]];
-        //     for (const direction of directionList) {
-        //         const dx = x + direction[0];
-        //         const dy = y + direction[1];
-        //         const puyoInfo = Stage.getPuyoInfo(dx, dy);
-        //         if (!puyoInfo || puyoInfo.puyoColor !== originalPuyoInfo.puyoColor) {
-        //             //
-        //             continue;
-        //         }
-        //         //
-        //         checkConnectedPuyo(dx, dy, connectedInfoList);
-        //     }
-        //     return connectedInfoList;
-        // };
-
+    static checkflushingPuyo(centerX, centerY, rotatingX, rotatingY) {
+        Stage.flushingPuyoList = [];
+        let flushFlag = false
 
         // 自ぷよをぷよぷよ盤の落下する位置に加える
-
-
-        // ぞろ目処理ができていない
-
-
-
         const centerPuyoInfo = {
             puyoColor: Player.centerPuyoColor
         }
@@ -611,32 +572,46 @@ class Stage {
             puyoColor: Player.rotatingPuyoColor
         }
         Stage.setPuyoInfo(centerX, centerY, centerPuyoInfo);
-        // Stage.setPuyoInfo(rotatingX, rotatingY, rotatingPuyoInfo);
+        Stage.setPuyoInfo(rotatingX, rotatingY, rotatingPuyoInfo);
 
-        // 軸ぷよ・子ぷよそれぞれを起点につながり判定
-        const connectedInfoListC = Stage.checkConnectedPuyo(centerX, centerY, []);
-        // const connectedInfoListR = Stage.checkConnectedPuyo(rotatingX, rotatingY, []);
+        let connectedInfoListC = [];
+        let connectedInfoListR = [];
 
-        // つながったぷよリストの先頭は自ぷよなので、消去
-        connectedInfoListC.shift();
-        // connectedInfoListR.shift();
+        // 軸ぷよを起点につながり判定
+        connectedInfoListC = Stage.checkConnectedPuyo(centerX, centerY, []);
 
-        // 3つ以上つながっていたら、消えるぷよリストに追加
-        if (connectedInfoListC.length >= Config.erasePuyoCount - 1) {
-            Stage.willErasePuyoList.push(...connectedInfoListC);
-            flag = true;
+        // 上の判定後に子ぷよが残っていたら、子ぷよを起点に検索
+        if (Stage.getPuyoInfo(rotatingX, rotatingY)) {
+            connectedInfoListR = Stage.checkConnectedPuyo(rotatingX, rotatingY, []);
         }
-        // if (connectedInfoListR.length >= Config.erasePuyoCount - 1) {
-        //     Stage.willErasePuyoList.push(...connectedInfoListR);
-        //     flag = true;
-        // }
 
         // つながり判定したリストをぷよぷよ盤に戻す
-        const connectedInfoListTotal =[...connectedInfoListC]   // , ...connectedInfoListR];
+        const connectedInfoListTotal =[...connectedInfoListC, ...connectedInfoListR];
         for (const info of connectedInfoListTotal) {
             Stage.setPuyoInfo(info.x, info.y, info.puyoInfo);
         }
 
-        return flag;
+        // ぷよぷよ盤から自ぷよを消去
+        Stage.removePuyoInfo(centerX, centerY);
+        Stage.removePuyoInfo(rotatingX, rotatingY);
+
+        // 点滅させる消去リストを作成
+        let listOfLists = [connectedInfoListC, connectedInfoListR];
+        
+        // それぞれのリストで4つ以上つながっていたら、子ぷよ以外を点滅ぷよリストに加える
+        for (const currentList of listOfLists) {
+            if (currentList.length >= Config.erasePuyoCount) {
+                // 各リストの先頭の自ぷよを消去
+                currentList.shift();
+                // 子ぷよ以外を点滅ぷよリストに加える
+                for (const currentPuyo of currentList) {
+                    if (currentPuyo.x != rotatingX || currentPuyo.y != rotatingY) {
+                        Stage.flushingPuyoList.push(currentPuyo);
+                    }
+                }
+                flushFlag = true;
+            }
+        }
+        return flushFlag;
     }
 }

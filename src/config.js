@@ -55,7 +55,7 @@ class Config {
     static playerLockDelayFrames = 25;  // 何フレーム接地したらぷよを固定するか
 
     static flushPeriod = 30;            // 軸ぷよの輪郭と消えるぷよの点滅周期フレーム数
-    static willEraseAmplitude = 5;      // 自ぷよ落下で消えるぷよの点滅強度 
+    static flushingAmplitude = 4;       // 自ぷよ落下で消えるぷよの点滅強度 
 
     static scoreHeight = 33;
     static comboBonusTable = [0, 0, 8, 16, 32, 64, 96, 128, 160, 192, 224, 256, 288, 320, 352, 384, 416, 448, 512, 544, 576, 608, 640, 672];
