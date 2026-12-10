@@ -5,8 +5,8 @@ class Stage {
     static puyoCount = 0;
     static fallingPuyoInfoList = [];
     static eraseStartFrame = 0;
+    static shakeStartFrame = 0;
     static comboImageStartFrame = [];
-    static fallStartFrame = 0;
     static erasingInfoList = [];
     static flushingPuyoList = [];
     static comboImage = [];
@@ -215,8 +215,7 @@ class Stage {
     }
 
     //
-    static checkFallingPuyo(startFrame) {
-        Stage.fallStartFrame = startFrame;
+    static checkFallingPuyo() {
         Stage.fallingPuyoInfoList = [];
 
         //
@@ -280,7 +279,14 @@ class Stage {
             //
             fallingPuyoInfo.element.style.top = position + "px";
         }
+
         return isFalling;
+    }
+
+    // 落下したぷよが震える処理
+    static shakePuyo(currentFrame) {
+        Stage.shakeStartFrame = currentFrame;
+        return false;
     }
 
     //

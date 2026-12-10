@@ -233,9 +233,6 @@ class Player {
         //
         Player.setPlayerPuyoPosition(frame);
 
-        // 自ぷよ落下位置表示＆消えるぷよの点滅
-        Player.showPositionAndFlushing(frame);
-
         return true;
     }
 
@@ -275,12 +272,6 @@ class Player {
         Player.rotatingPuyoElement.style.left = x + "px";
         Player.rotatingPuyoElement.style.top = y + "px";
 
-        // // 自ぷよの落下位置を表示
-        // Player.showPositionAndFlushing(frame);
-    }
-
-    // 自ぷよの落下位置表示および消えるぷよの点滅
-    static showPositionAndFlushing(frame) {
         // 自ぷよの落下位置を表示
         const cx = Player.playerPuyoStatus.x;
         const rx = cx + Player.playerPuyoStatus.dx;
@@ -755,11 +746,7 @@ class Player {
         }
 
         Player.setPlayerPuyoPosition(frame);
-
-        // 自ぷよ落下位置表示＆消えるぷよの点滅
-        Player.showPositionAndFlushing(frame);
     }
-
 
     //
     static update(frame) {

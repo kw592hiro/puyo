@@ -24,11 +24,11 @@ window.addEventListener("resize", () => {
 });
 
 // 画面が横長の場合、ゲームスタート
-function checkOrientation(falgGameStart) {
+function checkOrientation(flagGameStart) {
     if (window.innerWidth > window.innerHeight) {
         gameStageScaling();
 
-        if (!falgGameStart) {
+        if (!flagGameStart) {
             startGame();
         }
     }
@@ -198,7 +198,7 @@ function gameLoop() {
             break;
         case "checkFallingPuyo":
             //
-            if (Stage.checkFallingPuyo(frame)) {
+            if (Stage.checkFallingPuyo()) {
                 gameState = "fallingPuyo";
             } else {
                 gameState = "checkPuyoErase";
@@ -207,6 +207,13 @@ function gameLoop() {
         case "fallingPuyo":
             //
             if (!Stage.fallPuyo()) {
+                // gameState = "checkPuyoErase";
+                gameState = "shaking";
+            }
+            break;
+        case "shaking":
+            // 全ぷよが落下完了したら震える処理
+            if (!Stage.shakePuyo(frame)) {
                 gameState = "checkPuyoErase";
             }
             break;
