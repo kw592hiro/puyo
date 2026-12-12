@@ -243,9 +243,9 @@ class Stage {
                     //
                     Stage.fallingPuyoInfoList.push({
                         element: currentPuyoInfo.element,
+                        x: x,
                         position: y*Config.puyoImageHeight,
                         destination: destination*Config.puyoImageHeight,
-                        // destination: (destination - 1)*Config.puyoImageHeight,
                         falling: true
                     });
                 }
@@ -280,6 +280,12 @@ class Stage {
             fallingPuyoInfo.element.style.top = position + "px";
         }
 
+        // 自ぷよがちぎれて落下中も、消えるぷよの点滅を続ける
+        for  (const flushPuyo of Player.flushPuyoList) {
+            flushPuyo.puyoInfo.element.style.opacity
+            = (Config.flushingAmplitude + Math.sin(2 * Math.PI * currentFrame / Config.flushPeriod)) / (Config.flushingAmplitude + 1);
+        }
+
         // 全ぷよの落下が完了したときのフレーム数を記録
         if (!isFalling) {
             Stage.shakeStartFrame = currentFrame;
@@ -290,10 +296,10 @@ class Stage {
     // 落下したぷよが震える処理
     static shakePuyo(currentFrame) {
         const elapsedFrame = currentFrame - Stage.shakeStartFrame;
-        const sideScale = Config.sahkeSideMargin * Math.sin(2 * Math.PI * elapsedFrame / Config.shakePeriod)
+        const sideScale = Config.sahkeSideMargin * (1-elapsedFrame/(2 * Config.shakePeriod)) * Math.sin(2 * Math.PI * elapsedFrame / Config.shakePeriod)
 
         for (const fallingPuyoInfo of Stage.fallingPuyoInfoList) {
-            fallingPuyoInfo.element.style.left += Config.puyoImageWidth * sideScale + "px";
+            fallingPuyoInfo.element.style.left = Config.puyoImageWidth * (fallingPuyoInfo.x + sideScale ) + "px";
             fallingPuyoInfo.element.style.width = Config.puyoImageWidth * (1 - sideScale * 2) + "px";
         }
 

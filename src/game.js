@@ -280,9 +280,16 @@ function gameLoop() {
             break;
         case "fix":
             //
-            Player.fixPlayerPuyo();
+            Player.fixPlayerPuyo(frame);
+            gameState = "shakingPlayerPuyo";
+            break;
+        case "shakingPlayerPuyo":
+            // 接地した自ぷよを震わせる
+            if (!Stage.shakePuyo(frame)) {
+                gameState = "checkFallingPuyo";
+            }
             //
-            gameState = "checkFallingPuyo";
+            // gameState = "checkFallingPuyo";
             break;
         case "controlling":
             Player.playerPuyoControlling(frame);

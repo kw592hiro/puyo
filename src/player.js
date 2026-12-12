@@ -886,7 +886,7 @@ class Player {
     }
 
     //
-    static fixPlayerPuyo() {
+    static fixPlayerPuyo(currentFrame) {
         const {x, y, dx, dy} = Player.playerPuyoStatus;
         if (y >= 0) {
             //
@@ -910,5 +910,16 @@ class Player {
         Player.centerEdgeElement = null;
         Player.rotatingPuyoElement.remove();
         Player.rotatingPuyoElement = null;
+
+        // 自ぷよが接地したら震える処理
+        Stage.fallingPuyoInfoList = [];
+        Stage.shakeStartFrame = currentFrame;
+
+        if (Stage.getPuyoInfo(x, y + 1)) {    // 軸ぷよが接地していたら震わせるリストに追加
+            Stage.fallingPuyoInfoList.push(Stage.getPuyoInfo(x, y));
+        }
+        if (Stage.getPuyoInfo(x + dx, y + dy + 1)) {    // 子ぷよが接地していたら震わせるリストに追加
+            Stage.fallingPuyoInfoList.push(Stage.getPuyoInfo(x + dx, y + dy));
+        }
     }
 }
