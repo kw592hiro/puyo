@@ -383,7 +383,7 @@ class Player {
                 return false;
             } else {
                 // 接地時間計測
-                Player.groundedFrame++;
+                // Player.groundedFrame++;
 
                 // 下ボタンで高速接地
                 if (isPressingDown) {
@@ -413,7 +413,6 @@ class Player {
                     
                     // Player.groundedFrame++;
                 }
-
 
                 // 軸ぷよが下 or 子ぷよの角度が240～300degのときに接地時間を加算
                 if (((Player.playerPuyoStatus.rotation >= 0) && (Player.playerPuyoStatus.rotation <= 180)) || ((Player.playerPuyoStatus.rotation >= 240) && (Player.playerPuyoStatus.rotation <= 300))) {
@@ -489,7 +488,7 @@ class Player {
                 return false;
             } else {
                 // 接地時間計測
-                Player.groundedFrame++;
+                // Player.groundedFrame++;
 
                 // 下ボタンで高速接地
                 if (isPressingDown) {

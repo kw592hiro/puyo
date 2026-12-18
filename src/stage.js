@@ -290,13 +290,16 @@ class Stage {
         let shakingPuyoInfoList = [];
         if (!isFalling) {
             Stage.shakeStartFrame = currentFrame;
+            // 消えるぷよの点滅を終了
+            for  (const flushPuyo of Player.flushPuyoList) {
+                flushPuyo.puyoInfo.element.style.opacity = 1;
+            }
             
             for (const fallingPuyoInfo of Stage.fallingPuyoInfoList) {
                 const shakingPuyoInfo = {
                     element: fallingPuyoInfo.element,
                     x: fallingPuyoInfo.x,
                     y: fallingPuyoInfo.destination / Config.puyoImageHeight,
-                    // shake: true
                 }
                 shakingPuyoInfoList.push(shakingPuyoInfo);
             }
@@ -313,20 +316,12 @@ class Stage {
         const sideScale = Config.sahkeSideMargin * (1-elapsedFrame/(4 * Config.shakePeriod)) * Math.sin(2 * Math.PI * elapsedFrame / Config.shakePeriod)
 
         for (const shakingPuyoInfo of shakingPuyoInfoList) {
-            // if (shakingPuyoInfo.shake) {
-                shakingPuyoInfo.element.style.left = Config.puyoImageWidth * (shakingPuyoInfo.x - sideScale) + "px";
-                shakingPuyoInfo.element.style.width = Config.puyoImageWidth * (1 + sideScale * 2) + "px";
-                shakingPuyoInfo.element.style.top = Config.puyoImageHeight * (shakingPuyoInfo.y + sideScale) + "px";
-                shakingPuyoInfo.element.style.height = Config.puyoImageHeight * (1 - sideScale) + "px";
-            // }
+            shakingPuyoInfo.element.style.left = Config.puyoImageWidth * (shakingPuyoInfo.x - sideScale) + "px";
+            shakingPuyoInfo.element.style.width = Config.puyoImageWidth * (1 + sideScale * 2) + "px";
+            shakingPuyoInfo.element.style.top = Config.puyoImageHeight * (shakingPuyoInfo.y + sideScale) + "px";
+            shakingPuyoInfo.element.style.height = Config.puyoImageHeight * (1 - sideScale) + "px";
         }
 
-        // // 自ぷよの震え処理に関して、軸ぷよの座標を書き換える
-        // // リストの先頭は軸ぷよなので、その座標をplayerPuyoStatusに渡す
-        // // （自由落下ぷよの処理の場合は、この処理は意味なし）
-        // Player.playerPuyoStatus.left = Config.puyoImageWidth  * (shakingPuyoInfoList[0].x - sideScale);
-        // Player.playerPuyoStatus.top  = Config.puyoImageHeight * (shakingPuyoInfoList[0].y + sideScale);
-        
         // 2周期までは震えるのを継続
         if (elapsedFrame >= Config.shakePeriod * 2) {
             return false;
