@@ -274,8 +274,10 @@ class Player {
         Player.centerPuyoElement.style.top = Player.playerPuyoStatus.top + Config.puyoImageHeight * sideScaleCenter + "px";
         Player.centerPuyoElement.style.height = Config.puyoImageHeight * (1 - sideScaleCenter) + "px";
 
-        Player.centerEdgeElement.style.left = Player.playerPuyoStatus.left - Config.puyoImageWidth * 0.1 + "px";
-        Player.centerEdgeElement.style.top = Player.playerPuyoStatus.top - Config.puyoImageHeight * 0.1 + "px";
+        Player.centerEdgeElement.style.left = Player.playerPuyoStatus.left - Config.puyoImageWidth * (sideScaleCenter + 0.1) + "px";
+        Player.centerEdgeElement.style.width = Config.puyoImageWidth * (1 + (sideScaleCenter + 0.1) * 2) + "px";
+        Player.centerEdgeElement.style.top = Player.playerPuyoStatus.top + Config.puyoImageHeight * (sideScaleCenter - 0.1) + "px";
+        Player.centerEdgeElement.style.height = Config.puyoImageHeight * (1 - (sideScaleCenter - 0.2)) + "px";
 
         // 軸ぷよの輪郭線を点滅させる
         Player.centerEdgeElement.style.opacity = (1 + Math.sin(2 * Math.PI * currentFrame / Config.flushPeriod)) / 2;
