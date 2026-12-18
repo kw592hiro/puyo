@@ -143,6 +143,7 @@ function startGame() {
 
 let colorLevel = 0;
 let gameState;
+let fallingInfo = {};   
 let controllingState;
 let comboState;     // 1連鎖目、2連鎖目・・・の各画像表示中のフラグの配列
 let lastCombo;      // 直前の連鎖数を記憶
@@ -206,14 +207,15 @@ function gameLoop() {
             break;
         case "fallingPuyo":
             //
-            if (!Stage.fallPuyo(frame)) {
+            fallingInfo = Stage.fallPuyo(frame);
+            if (!fallingInfo.isFalling) {
                 // gameState = "checkPuyoErase";
                 gameState = "shaking";
             }
             break;
         case "shaking":
             // 全ぷよが落下完了したら震える処理
-            if (!Stage.shakePuyo(frame)) {
+            if (!Stage.shakePuyo(frame, fallingInfo.shakingPuyoInfoList)) {
                 gameState = "checkPuyoErase";
             }
             break;
@@ -280,16 +282,8 @@ function gameLoop() {
             break;
         case "fix":
             //
-            Player.fixPlayerPuyo(frame);
-            gameState = "shakingPlayerPuyo";
-            break;
-        case "shakingPlayerPuyo":
-            // 接地した自ぷよを震わせる
-            if (!Stage.shakePuyo(frame)) {
-                gameState = "checkFallingPuyo";
-            }
-            //
-            // gameState = "checkFallingPuyo";
+            Player.fixPlayerPuyo();
+            gameState = "checkFallingPuyo";
             break;
         case "controlling":
             Player.playerPuyoControlling(frame);
@@ -336,8 +330,8 @@ function gameLoop() {
     }
 
     frame++;
-    // setTimeout(gameLoop, 1000/10);
-    setTimeout(gameLoop, 1000/60);
+    setTimeout(gameLoop, 1000/10);
+    // setTimeout(gameLoop, 1000/60);
 }
 
 // リセット時の初期化

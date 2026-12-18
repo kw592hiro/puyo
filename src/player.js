@@ -9,6 +9,8 @@ class Player {
     static centerEdgeElement = null;
     static topRowPuyos = null;
     static flushPuyoList = null;
+    static shakePlayerPuyoInfo =null;
+    static shakeStartFrame = 0;
     static groundedFrame = 0;
     static keyStatus = null;
     static moveStartFrame = 0;
@@ -208,10 +210,8 @@ class Player {
         //
         Player.playerPuyoStatus = {
             x: 2,
-            // y: -1,
             y: 0,
             left: 2 * Config.puyoImageWidth,
-            // top: -1 * Config.puyoImageHeight,
             top: 0 * Config.puyoImageHeight,
             dx: 0,
             dy: -1,
@@ -226,6 +226,11 @@ class Player {
         }
         Player.keyStatus.doubleClick = 0;   // クイックターンのためのダブルクリックフラグをリセット
         Player.flushPuyoList = [];          // 自ぷよ落下で消えるぷよリスト
+        Player.shakePlayerPuyoInfo = {      // 接地して震えるぷよの情報
+            centerPuyo: false,
+            rotatingPuyo: false
+        }
+        Player.shakeStartFrame = 0;
 
         // 自ぷよ発生時の盤面で積んであるぷよの最上段を検索
         Player.searchTopPuyo();
@@ -255,22 +260,39 @@ class Player {
     }
 
     //
-    static setPlayerPuyoPosition(frame) {
-        //
-        Player.centerPuyoElement.style.left = Player.playerPuyoStatus.left + "px";
-        Player.centerPuyoElement.style.top = Player.playerPuyoStatus.top + "px";
+    static setPlayerPuyoPosition(currentFrame) {
+        const elapsedFrame = currentFrame - Player.shakeStartFrame;
+        let sideScaleCenter = Config.sahkeSideMargin * (1-elapsedFrame/(4 * Config.shakePeriod)) * Math.sin(2 * Math.PI * elapsedFrame / Config.shakePeriod)
+
+        // 軸ぷよの振動状態に対応して座標と画像サイズを指定
+        if (!Player.shakePlayerPuyoInfo.centerPuyo || (elapsedFrame >= Config.shakePeriod * 2)) {
+            sideScaleCenter = 0;
+        }
+
+        Player.centerPuyoElement.style.left = Player.playerPuyoStatus.left - Config.puyoImageWidth * sideScaleCenter + "px";
+        Player.centerPuyoElement.style.width = Config.puyoImageWidth * (1 + sideScaleCenter * 2) + "px";
+        Player.centerPuyoElement.style.top = Player.playerPuyoStatus.top + Config.puyoImageHeight * sideScaleCenter + "px";
+        Player.centerPuyoElement.style.height = Config.puyoImageHeight * (1 - sideScaleCenter) + "px";
 
         Player.centerEdgeElement.style.left = Player.playerPuyoStatus.left - Config.puyoImageWidth * 0.1 + "px";
         Player.centerEdgeElement.style.top = Player.playerPuyoStatus.top - Config.puyoImageHeight * 0.1 + "px";
 
         // 軸ぷよの輪郭線を点滅させる
-        Player.centerEdgeElement.style.opacity = (1 + Math.sin(2 * Math.PI * frame / Config.flushPeriod)) / 2;
+        Player.centerEdgeElement.style.opacity = (1 + Math.sin(2 * Math.PI * currentFrame / Config.flushPeriod)) / 2;
 
-        //
+        //子ぷよの振動状態に対応して座標と画像サイズを指定
+        let sideScaleRotating = Config.sahkeSideMargin * (1-elapsedFrame/(4 * Config.shakePeriod)) * Math.sin(2 * Math.PI * elapsedFrame / Config.shakePeriod)
+        if (!Player.shakePlayerPuyoInfo.rotatingPuyo || (elapsedFrame >= Config.shakePeriod * 2)) {
+            sideScaleRotating = 0;
+        }
+
         const x = Player.playerPuyoStatus.left + Math.cos(Player.playerPuyoStatus.rotation * Math.PI / 180) * Config.puyoImageWidth;
         const y = Player.playerPuyoStatus.top - Math.sin(Player.playerPuyoStatus.rotation * Math.PI / 180) * Config.puyoImageHeight;
-        Player.rotatingPuyoElement.style.left = x + "px";
-        Player.rotatingPuyoElement.style.top = y + "px";
+
+        Player.rotatingPuyoElement.style.left = x - Config.puyoImageWidth * sideScaleRotating + "px";
+        Player.rotatingPuyoElement.style.width = Config.puyoImageWidth * (1 + sideScaleRotating * 2) + "px";
+        Player.rotatingPuyoElement.style.top = y + Config.puyoImageHeight * sideScaleRotating + "px";
+        Player.rotatingPuyoElement.style.height = Config.puyoImageHeight * (1 - sideScaleRotating) + "px";
 
         // 自ぷよの落下位置を表示
         const cx = Player.playerPuyoStatus.x;
@@ -340,11 +362,12 @@ class Player {
                     Player.playerPuyoStatus.top = y * Config.puyoImageHeight;
                     // Player.groundedFrame = 1;
                     Player.groundedFlag = true;
+                    // 震え始めのフレームを記録
+                    Player.shakeStartFrame = frame;
                     return false;
                 }
             } else {
                 //
-
                 Player.groundedFlag = false;
                 return false;
             }
@@ -355,20 +378,49 @@ class Player {
                 //
                 // Player.groundedFrame = 1;
                 Player.groundedFlag = true;
+                // 震え始めのフレームを記録
+                Player.shakeStartFrame = frame;
                 return false;
             } else {
                 // 接地時間計測
+                Player.groundedFrame++;
+
                 // 下ボタンで高速接地
                 if (isPressingDown) {
                     Player.groundedFrame +=5;
                 }
 
                 // 接地フラグがtrueかつ
+                // (1) 軸ぷよが接地の場合：震わせるリストに追加・接地時間加算
+                if (Stage.getPuyoInfo(x, y + 1)) {
+                    Player.shakePlayerPuyoInfo.centerPuyo = true;
+
+                    // 子ぷよが軸ぷよの上の場合、子ぷよも加える
+                    if (Player.playerPuyoStatus.dy === -1) {
+                        Player.shakePlayerPuyoInfo.rotatingPuyo = true;
+                    }
+
+                    // Player.groundedFrame++;
+                }
+                // (2) 子ぷよが接地の場合：震わせるリストに追加・接地時間加算
+                if (Stage.getPuyoInfo(x + dx, y + dy + 1)) {
+                    Player.shakePlayerPuyoInfo.rotatingPuyo = true;
+
+                    // 軸ぷよが子ぷよの上の場合、軸ぷよも加える
+                    if (Player.playerPuyoStatus.dy === 1) {
+                        Player.shakePlayerPuyoInfo.centerPuyo = true;
+                    }
+                    
+                    // Player.groundedFrame++;
+                }
+
+
                 // 軸ぷよが下 or 子ぷよの角度が240～300degのときに接地時間を加算
                 if (((Player.playerPuyoStatus.rotation >= 0) && (Player.playerPuyoStatus.rotation <= 180)) || ((Player.playerPuyoStatus.rotation >= 240) && (Player.playerPuyoStatus.rotation <= 300))) {
                     Player.groundedFrame++;
                 }
                 // Player.groundedFrame++;
+
                 if (Player.groundedFrame > Config.playerLockDelayFrames) {
                     //
                     return true;
@@ -415,6 +467,8 @@ class Player {
                     Player.dummyQtTop = y * Config.puyoImageHeight;
                     // Player.groundedFrame = 1;
                     Player.groundedFlag = true;
+                    // 震え始めのフレームを記録
+                    Player.shakeStartFrame = frame;
                     return false;
                 }
             } else {
@@ -430,15 +484,22 @@ class Player {
                 //
                 // Player.groundedFrame = 1;
                 Player.groundedFlag = true;
+                // 震え始めのフレームを記録
+                Player.shakeStartFrame = frame;
                 return false;
             } else {
                 // 接地時間計測
+                Player.groundedFrame++;
+
                 // 下ボタンで高速接地
                 if (isPressingDown) {
                     Player.groundedFrame +=5;
                 }
 
-                // 接地フラグがtrueかつ
+                // 震える処理のためにフラグを立てる
+                Player.shakePlayerPuyoInfo.centerPuyo = true;
+                Player.shakePlayerPuyoInfo.rotatingPuyo = true;
+
                 // 軸ぷよが下 or 子ぷよの角度が240～300degのときに接地時間を加算
                 if (((Player.playerPuyoStatus.rotation >= 0) && (Player.playerPuyoStatus.rotation <= 180)) || ((Player.playerPuyoStatus.rotation >= 240) && (Player.playerPuyoStatus.rotation <= 300))) {
                     Player.groundedFrame++;
@@ -886,7 +947,7 @@ class Player {
     }
 
     //
-    static fixPlayerPuyo(currentFrame) {
+    static fixPlayerPuyo() {
         const {x, y, dx, dy} = Player.playerPuyoStatus;
         if (y >= 0) {
             //
@@ -911,15 +972,15 @@ class Player {
         Player.rotatingPuyoElement.remove();
         Player.rotatingPuyoElement = null;
 
-        // 自ぷよが接地したら震える処理
-        Stage.fallingPuyoInfoList = [];
-        Stage.shakeStartFrame = currentFrame;
+        // // 自ぷよが接地したら震える処理
+        // Stage.fallingPuyoInfoList = [];
+        // Stage.shakeStartFrame = currentFrame;
 
-        if (Stage.getPuyoInfo(x, y + 1)) {    // 軸ぷよが接地していたら震わせるリストに追加
-            Stage.fallingPuyoInfoList.push(Stage.getPuyoInfo(x, y));
-        }
-        if (Stage.getPuyoInfo(x + dx, y + dy + 1)) {    // 子ぷよが接地していたら震わせるリストに追加
-            Stage.fallingPuyoInfoList.push(Stage.getPuyoInfo(x + dx, y + dy));
-        }
+        // if (Stage.getPuyoInfo(x, y + 1)) {    // 軸ぷよが接地していたら震わせるリストに追加
+        //     Stage.fallingPuyoInfoList.push(Stage.getPuyoInfo(x, y));
+        // }
+        // if (Stage.getPuyoInfo(x + dx, y + dy + 1)) {    // 子ぷよが接地していたら震わせるリストに追加
+        //     Stage.fallingPuyoInfoList.push(Stage.getPuyoInfo(x + dx, y + dy));
+        // }
     }
 }

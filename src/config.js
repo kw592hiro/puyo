@@ -32,7 +32,7 @@ class Config {
     // ];
 
     static puyoColorMax = 5;    // ぷよの色数
-    static fallingSpeed  = 5;   // 自由落下のスピード
+    static fallingSpeed  = 10;  // 5;   // 自由落下のスピード
     static erasePuyoCount = 4;  // ぷよが消える連結数
     static comboMax = 19;       // 最大連鎖数
     
