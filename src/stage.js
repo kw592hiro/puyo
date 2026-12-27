@@ -103,6 +103,11 @@ class Stage {
                 if (puyoColor >= 1 && puyoColor <= Config.puyoColorMax) {
                     Stage.createPuyo(x, y, puyoColor);
                 }
+
+                // 初期おじゃまぷよ(-2)を配置
+                if (puyoColor === -2) {
+                    Stage.createPuyo(x, y, puyoColor);
+                }
             }
         }
 
@@ -371,11 +376,13 @@ class Stage {
 
         const remainingInfoList = [];
         //
-        for (let y=0; y<Config.stageRows; y++) {
-            for (let x=0; x<Config.stageCols; x++) {
+        for (let y = 0; y < Config.stageRows; y++) {
+            for (let x = 0; x < Config.stageCols; x++) {
                 const puyoInfo = Stage.getPuyoInfo(x, y);
                 // const connectedInfoList = checkConnectedPuyo(x, y);
+
                 const connectedInfoList = Stage.checkConnectedPuyo(x, y, []);
+                
                 if (connectedInfoList.length < Config.erasePuyoCount) {
                     //
                     if (connectedInfoList.length) {
@@ -392,6 +399,35 @@ class Stage {
             }
         }
 
+        // 得点計算のために、おじゃまぷよを含まない連鎖情報を記録
+        const erasingPiece = Stage.erasingInfoList.length;
+        const erasingColor = Object.keys(erasedPuyoColorBin).length;
+
+        // 消えるおじゃまぷよを検索し、消えるリストに追加する
+        let erasingOjamaList = [];
+        for (const erasingInfo of Stage.erasingInfoList) {
+            const x = erasingInfo.x;
+            const y = erasingInfo.y;
+            const directionList = [[0,1], [1,0], [0,-1], [-1,0]];
+            for (const direction of directionList) {
+                const dx = x + direction[0];
+                const dy = y + direction[1];
+                const ojamaInfo = Stage.getPuyoInfo(dx, dy);
+                if (ojamaInfo) {
+                    if (ojamaInfo.puyoColor === -2) {
+                        const puyoInfo = {
+                            puyoColor: -2,
+                            element: ojamaInfo.element
+                        }
+
+                        erasingOjamaList.push({puyoInfo});
+                        Stage.removePuyoInfo(dx, dy);
+                    }
+                }
+            }
+        }
+        Stage.erasingInfoList.push(...erasingOjamaList);
+
         //
         Stage.puyoCount -= Stage.erasingInfoList.length;
 
@@ -400,20 +436,24 @@ class Stage {
             Stage.setPuyoInfo(info.x, info.y, info.puyoInfo);
         }
 
+        // 得点計算のために、おじゃまぷよを含まない連鎖情報を返す
         if (Stage.erasingInfoList.length) {
             //
             return {
-                piece: Stage.erasingInfoList.length,
-                color: Object.keys(erasedPuyoColorBin).length
+                // piece: Stage.erasingInfoList.length,
+                // color: Object.keys(erasedPuyoColorBin).length
+                piece: erasingPiece,
+                color: erasingColor
             };
         }
+
         return null;
     }
 
     static checkConnectedPuyo(x, y, connectedInfoList) {
         //
         const originalPuyoInfo = Stage.getPuyoInfo(x, y);
-        if (!originalPuyoInfo) {
+        if (!originalPuyoInfo || (originalPuyoInfo.puyoColor === -2)) {
             //
             return connectedInfoList;
         }
