@@ -182,11 +182,6 @@ class Player {
 
     //
     static createPlayerPuyo(frame) {
-
-
-        console.log(Stage.puyoCount);
-
-        
         //
         // if (Stage.getPuyoInfo(2, 0)) {
         if (Stage.getPuyoInfo(2, 1)) {
